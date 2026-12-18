@@ -1,3 +1,8 @@
+## Unreleased
+
+Improvements:
+* Make the `vault-agent-init` container safely restartable within a pod's lifetime: after a successful run it writes `/home/vault/.vault-agent-init-done`, and if the kubelet re-runs the init container (e.g. after `docker container prune` or image garbage collection removes the completed container record) it exits 0 immediately instead of failing and leaving the pod in `Init:CrashLoopBackOff` [GH-298](https://github.com/hashicorp/vault-k8s/issues/298)
+
 ## 1.8.0 (November 27, 2026)
 
 Changes:

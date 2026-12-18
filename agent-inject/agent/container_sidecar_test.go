@@ -55,6 +55,9 @@ func TestAgentBinaryCommands(t *testing.T) {
 						}
 						want = fmt.Sprintf("touch %s && %s agent -config=%s/%s", TokenFile, wantBinary, configVolumePath, config)
 					}
+					if init {
+						want = initContainerArg(want)
+					}
 					assert.Equal(t, []string{"/bin/sh", "-ec"}, container.Command)
 					assert.Equal(t, []string{want}, container.Args)
 					if init {
@@ -1370,6 +1373,7 @@ func TestAgentJsonPatch(t *testing.T) {
 
 	baseInitContainer := baseContainer
 	baseInitContainer.Name = "vault-agent-init"
+	baseInitContainer.Args = []string{`[ -f /home/vault/.vault-agent-init-done ] && exit 0; echo ${VAULT_CONFIG?} | base64 -d > /home/vault/config.json && vault agent -config=/home/vault/config.json && touch /home/vault/.vault-agent-init-done`}
 	baseInitContainer.Env = append(
 		baseContainerEnvVars,
 		corev1.EnvVar{Name: "VAULT_LOG_LEVEL", Value: "info"},
