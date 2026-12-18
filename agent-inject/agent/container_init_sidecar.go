@@ -16,9 +16,6 @@ import (
 // persists for the lifetime of the pod sandbox.
 const InitCompleteFile = "/home/vault/.vault-agent-init-done"
 
-// InitContainerArg is the default startup command for vault-agent-init.
-var InitContainerArg = initContainerArg(DefaultContainerArg)
-
 // initContainerArg wraps cmd so the init container is idempotent within a pod's
 // lifetime: if a previous run already completed successfully it exits 0
 // immediately. This guards against the kubelet re-running a completed init
@@ -69,7 +66,7 @@ func (a *Agent) ContainerInitSidecar() (corev1.Container, error) {
 		volumeMounts = append(volumeMounts, a.copyVolumeMounts(a.CopyVolumeMounts)...)
 	}
 
-	arg := InitContainerArg
+	cmd := defaultContainerArgPrefix + a.binary() + defaultContainerArgSuffix
 
 	if a.ConfigMapName != "" {
 		volumeMounts = append(volumeMounts, corev1.VolumeMount{
@@ -77,8 +74,9 @@ func (a *Agent) ContainerInitSidecar() (corev1.Container, error) {
 			MountPath: configVolumePath,
 			ReadOnly:  true,
 		})
-		arg = initContainerArg(fmt.Sprintf("touch %s && vault agent -config=%s/config-init.hcl", TokenFile, configVolumePath))
+		cmd = fmt.Sprintf("touch %s && %s agent -config=%s/config-init.hcl", TokenFile, a.binary(), configVolumePath)
 	}
+	arg := initContainerArg(cmd)
 
 	if a.Vault.TLSSecret != "" {
 		volumeMounts = append(volumeMounts, corev1.VolumeMount{

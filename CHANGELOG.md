@@ -1,4 +1,121 @@
-## Unreleased
+## 1.8.0 (November 27, 2026)
+
+Changes:
+* Building with Go 1.27.4
+* Default Vault version updated to 2.2.2
+* Test with Vault 2.2.2, 1.21.14, 1.20.17, 1.19.26
+* Test with K8s 1.37.0, 1.36.4, 1.35.8, 1.34.11, 1.33.12
+
+Improvements:
+* Support `vault-client` agent images with the `vault.hashicorp.com/agent-binary` pod annotation and the injector's `-vault-binary` flag or `AGENT_INJECT_VAULT_BINARY` environment variable. Agent init, sidecar, and token-revoke commands use the selected binary; the default remains `vault`. [GH-928](https://github.com/hashicorp/vault-k8s/pull/928)
+
+Dependency updates:
+* container image `alpine` 3.24.3 => 3.24.4
+* container image package `zlib` 1.3.2-r1 => 1.4-r0
+* container image `ubi8/ubi-minimal` 1792742899 => 1795498863 [GH-933](https://github.com/hashicorp/vault-k8s/pull/933)
+* k8s.io/api v0.37.1 => v0.37.3 [GH-931](https://github.com/hashicorp/vault-k8s/pull/931) [GH-934](https://github.com/hashicorp/vault-k8s/pull/934)
+* k8s.io/apimachinery v0.37.1 => v0.37.3 [GH-931](https://github.com/hashicorp/vault-k8s/pull/931) [GH-934](https://github.com/hashicorp/vault-k8s/pull/934)
+* k8s.io/client-go v0.37.1 => v0.37.3 [GH-931](https://github.com/hashicorp/vault-k8s/pull/931) [GH-934](https://github.com/hashicorp/vault-k8s/pull/934)
+* k8s.io/utils v0.0.0-20260626114624-be93311217bd => v0.0.0-20261023123148-ca04ba58ecab
+* sigs.k8s.io/controller-runtime v0.25.2 => v0.25.3 [GH-931](https://github.com/hashicorp/vault-k8s/pull/931)
+* golang.org/x/crypto v0.57.0 => v0.59.0
+* golang.org/x/net v0.60.0 => v0.63.0
+* golang.org/x/sys v0.48.0 => v0.50.0
+* golang.org/x/term v0.46.0 => v0.48.0
+* golang.org/x/text v0.42.0 => v0.44.0
+* CI: update GitHub Actions to latest versions
+  * actions/checkout v7.0.0 => v7.0.1
+  * actions/download-artifact v8.0.1 => v8.0.2
+  * actions/setup-go v7.0.0 => v7.1.0
+  * actions/setup-node v7.0.0 => v7.1.0
+  * actions/setup-python v7.0.0 => v7.1.0
+  * actions/upload-artifact v7.0.1 => v7.0.2
+  * hashicorp/actions-docker-build v2 => v2.3.0 (pinned to commit SHA)
+  * hashicorp/actions-generate-metadata v1 => v1.3.1 (pinned to commit SHA)
+  * helm/kind-action v1.14.0 => v1.15.2
+
+## 1.7.7 (October 27, 2026)
+
+Changes:
+* Building with Go 1.27.3
+* Default Vault version updated to 2.2.1
+* Test with Vault 2.2.1, 1.21.13, 1.20.17, 1.19.24
+* Test with Kind v0.33.0
+* Test with K8s 1.37.0, 1.36.4, 1.35.8, 1.34.11, 1.33.12
+
+Bug Fixes:
+* Fix certWatcher tight loop when certificate update backoff is exhausted [GH-904](https://github.com/hashicorp/vault-k8s/pull/904)
+
+Dependency updates:
+* container image `alpine` 3.24.1 => 3.24.3 (fixes ALPINE-CVE-2026-85091 in zlib)
+* container image `ubi8/ubi-minimal` 1785302650 => 1792742899
+* github.com/hashicorp/vault/sdk v0.25.1 => v0.26.0
+* github.com/prometheus/client_golang v1.24.1 => v1.25.0
+* github.com/stretchr/testify v1.11.1 => v1.12.1
+* k8s.io/api v0.36.3 => v0.37.1
+* k8s.io/apimachinery v0.36.3 => v0.37.1
+* k8s.io/client-go v0.36.3 => v0.37.1
+* k8s.io/utils v0.0.0-20260210185600-b8788abfbbc2 => v0.0.0-20260626114624-be93311217bd
+* sigs.k8s.io/controller-runtime v0.24.1 => v0.25.2
+* CI: update GitHub Actions to latest versions
+  * actions/upload-artifact v7.0.1 => v7.0.2
+
+## 1.7.6 (August 6, 2026)
+
+Changes:
+* Building with Go 1.26.5
+* Default Vault version updated to 2.0.4
+* Test with Vault 2.0.4, 1.21.9, 1.20.14, 1.19.20
+* Build linux/ppc64le UBI images and publish to ICR and Red Hat catalog
+
+Dependency updates:
+* Build(deps): bump ubi8/ubi-minimal from 1781701189 to 1785302650
+* Build(deps): bump the gomod-backward-compatible group with 5 updates
+  * Updates github.com/go-logr/logr from 1.4.3 to 1.4.4
+  * Updates github.com/prometheus/client_golang from 1.23.2 to 1.24.1
+  * Updates k8s.io/api from 0.36.2 to 0.36.3
+  * Updates k8s.io/apimachinery from 0.36.2 to 0.36.3
+  * Updates k8s.io/client-go from 0.36.2 to 0.36.3
+* Security: upgrade Go toolchain 1.26.4 => 1.26.5 (fixes GO-2026-5856, GO-2026-4970)
+* CI: update GitHub Actions to latest versions
+  * actions/checkout v7.0.0 => v7.0.1
+  * actions/setup-go v6.5.0 => v7.0.0
+  * actions/setup-node v6.4.0 => v7.0.0
+  * actions/setup-python v6.3.0 => v7.0.0
+
+
+## 1.7.5 (June 29, 2026)
+
+Changes:
+* Building with Go 1.26.4
+* Build linux/s390x images
+* Default Vault version updated to 2.0.3
+* Test with Vault 2.0.3, 1.21.8, 1.20.13, 1.19.19
+* Test with Kind v0.32.0
+* Test with K8s 1.36.1, 1.35.5, 1.34.8, 1.33.12, 1.32.11
+* Dependency updates:
+  * container image `alpine` 3.23.4 => 3.24.1
+  * container image `ubi8/ubi-minimal` 8.10-1777392407 => 1781701189
+  * k8s.io/api v0.35.2 => v0.36.2
+  * k8s.io/apimachinery v0.35.2 => v0.36.2
+  * k8s.io/client-go v0.35.2 => v0.36.2
+  * k8s.io/utils v0.0.0-20251002143259-bc988d571ff4 => v0.0.0-20260210185600-b8788abfbbc2
+  * sigs.k8s.io/controller-runtime v0.23.3 => v0.24.1
+  * github.com/prometheus/common v0.66.1 => v0.67.5
+  * github.com/prometheus/procfs v0.16.1 => v0.19.2
+  * golang.org/x/crypto v0.49.0 => v0.53.0
+  * golang.org/x/net v0.52.0 => v0.56.0
+  * golang.org/x/sys v0.42.0 => v0.46.0
+  * golang.org/x/term v0.41.0 => v0.44.0
+  * golang.org/x/text v0.35.0 => v0.38.0
+* CI: update GitHub Actions to latest versions
+  * actions/checkout v4.2.2 => v7.0.0
+  * actions/setup-node v4.3.0 => v6.4.0
+  * actions/setup-python v5.5.0 => v6.3.0
+  * actions/setup-go v5.4.0 => v6.5.0
+  * actions/upload-artifact v7.0.0 => v7.0.1
+  * actions/download-artifact v4.2.1 => v8.0.1
+  * helm/kind-action v1.12.0 => v1.14.0
 
 ## 1.7.4 (April 30, 2026)
 
