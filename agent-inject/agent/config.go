@@ -285,13 +285,15 @@ func (a *Agent) newConfig(init bool) ([]byte, error) {
 
 	cacheListener := makeCacheListener(a.VaultAgentCache.ListenerPort)
 	if a.VaultAgentCache.Persist {
+		tokenPath, _ := a.Vault.AuthConfig["token_path"].(string)
 		config.Listener = cacheListener
 		config.Cache = &Cache{
 			UseAutoAuthToken: a.VaultAgentCache.UseAutoAuthToken,
 			Persist: &CachePersist{
-				Type:      "kubernetes",
-				Path:      cacheVolumePath,
-				ExitOnErr: a.VaultAgentCache.ExitOnErr,
+				Type:                    "kubernetes",
+				Path:                    cacheVolumePath,
+				ExitOnErr:               a.VaultAgentCache.ExitOnErr,
+				ServiceAccountTokenFile: tokenPath,
 			},
 		}
 	} else if a.VaultAgentCache.Enable && !a.PrePopulateOnly && !init {
