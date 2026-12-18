@@ -11,6 +11,25 @@ import (
 	corev1 "k8s.io/api/core/v1"
 )
 
+// InitCompleteFile is written by vault-agent-init only after Vault Agent exits
+// successfully. It lives on the init container's emptyDir home volume, so it
+// persists for the lifetime of the pod sandbox.
+const InitCompleteFile = "/home/vault/.vault-agent-init-done"
+
+// InitContainerArg is the default startup command for vault-agent-init.
+var InitContainerArg = initContainerArg(DefaultContainerArg)
+
+// initContainerArg wraps cmd so the init container is idempotent within a pod's
+// lifetime: if a previous run already completed successfully it exits 0
+// immediately. This guards against the kubelet re-running a completed init
+// container after its stopped record is removed from the node (e.g. by
+// `docker container prune` or image garbage collection), which would otherwise
+// fail while the sidecar is running and leave the pod in Init:CrashLoopBackOff.
+// The marker is only written after cmd succeeds, so failed attempts still retry.
+func initContainerArg(cmd string) string {
+	return fmt.Sprintf("[ -f %[1]s ] && exit 0; %[2]s && touch %[1]s", InitCompleteFile, cmd)
+}
+
 // ContainerInitSidecar creates a new init container to be added
 // to the pod being mutated.  After Vault 1.4 is released, this can
 // be removed because an exit_after_auth environment variable is
@@ -50,7 +69,7 @@ func (a *Agent) ContainerInitSidecar() (corev1.Container, error) {
 		volumeMounts = append(volumeMounts, a.copyVolumeMounts(a.CopyVolumeMounts)...)
 	}
 
-	arg := DefaultContainerArg
+	arg := InitContainerArg
 
 	if a.ConfigMapName != "" {
 		volumeMounts = append(volumeMounts, corev1.VolumeMount{
@@ -58,7 +77,7 @@ func (a *Agent) ContainerInitSidecar() (corev1.Container, error) {
 			MountPath: configVolumePath,
 			ReadOnly:  true,
 		})
-		arg = fmt.Sprintf("touch %s && vault agent -config=%s/config-init.hcl", TokenFile, configVolumePath)
+		arg = initContainerArg(fmt.Sprintf("touch %s && vault agent -config=%s/config-init.hcl", TokenFile, configVolumePath))
 	}
 
 	if a.Vault.TLSSecret != "" {

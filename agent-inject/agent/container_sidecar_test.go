@@ -1321,6 +1321,7 @@ func TestAgentJsonPatch(t *testing.T) {
 
 	baseInitContainer := baseContainer
 	baseInitContainer.Name = "vault-agent-init"
+	baseInitContainer.Args = []string{`[ -f /home/vault/.vault-agent-init-done ] && exit 0; echo ${VAULT_CONFIG?} | base64 -d > /home/vault/config.json && vault agent -config=/home/vault/config.json && touch /home/vault/.vault-agent-init-done`}
 	baseInitContainer.Env = append(
 		baseContainerEnvVars,
 		corev1.EnvVar{Name: "VAULT_LOG_LEVEL", Value: "info"},
